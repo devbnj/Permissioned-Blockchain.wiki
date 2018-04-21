@@ -178,12 +178,15 @@ The next action fetches fabric files from GitHub to the ‘fabric-tools’ folde
 Now that you have a local copy of Fabric on your computer, you can continue to install with the command docker-compose to download and populate the Docker containers. Incidentally, Docker also has a module named compose, not to confuse with Hyperledger’s composer. The next set of scripts starts the containers for Fabric.
 
 `$ cd ~/fabric-tools`
+
 `$ export FABRIC_VERSION=hlfv11`
 
 Uninstall the older Hyperledger composer version
 
 `$ npm uninstall composer@0.18.2`
+
 `$ npm install -g composer-cli@0.19`
+
 `$ ./startFabric.sh`
 
 The response you get on your console will probably resemble the output below.
@@ -202,112 +205,90 @@ The response you get on your console will probably resemble the output below.
 
 Though the Hyperledger fabric documentation recommends starting with a Peer Admin account, I would defer that to a few more steps. If the Peer Admin card creation goes with no issues, then by all means run the command below. In Hyperledger Fabric, peers enforce the concepts of administrators, members or users. Peer command has five other sub-commands, each of which allows administrators to carry out a specific set of tasks related to a peer. For example, you can use the peer channel sub-command to join a peer to a channel, or the “Peer Chaincode” command to deploy a smart contract Chaincode to a peer. Administrators have permission to install Hyperledger Fabric Chaincode[11] for a new business network onto peers. Members do not have permission to install Chaincode.
 
-
 In deploying a business network to a set of peers, the user must offer an administrative identity to all the peers. A peer administrative business network card ensures the identities of administrator and readiness of certificates. As such, a certificate and private key must be generated and associated with the peer admin identity. Hyperledger Composer provides a sample Hyperledger Fabric network, where the peer administrator for this network is PeerAdmin, and the available scripts easily imports the identity into the network.
-
 
 Deploying a business network to Hyperledger Fabric, requires a bootstrap registrar to manage its internal certificate authority.
 
-
 The Hyperledger Composer development environment contains a pre-configured instance of Hyperledger Fabric with a specific enrollment identity and secret for the bootstrap registrar. We can use the pre-configured identity to run our financial planning example or create a new registrar. When the Hyperledger Composer starts, it routinely generates one business network administrator participant. The identity used in deploying the business network stays assigned to that business network administrator participant, such that one may use the identity to interact with the business network after deployment. Hyperledger Fabric peer administrators may not have permission to issue new identities using the Hyperledger Fabric Certificate Authority. This may restrict the ability of the business network administrator to on-board other participants from their organization. It may be prudent to offer permissions in issuing new identities using the Certificate Authority in the earlier stages of assembling the network. One can exercise additional options along with the “composer network start” command to specify the business network administrators required for the business network deployment.
-
 
 The script below creates the Composer Peer Admin Card.
 
-
-$ ./createPeerAdminCard.sh
-
+`$ ./createPeerAdminCard.sh`
 
 With Fabric running and the peer admin card generated, the focus changes to the financial planning application contract and network design.
 
-
-
-
-
 Foremost, we must define and build a permission’d network - a network made of the client, an advisory system and reviewer. A business network definition has a file layout analogous to the one described beneath.
 
+`models/`
 
-models/
+`lib/`
 
-lib/
+`permissions.acl`
 
-permissions.acl
+`package.json`
 
-package.json
-
-README.md
-
+`README.md`
 
 On a different terminal window, focus your attention on running Yeoman, which incidentally, commences the network[12]. I would at this juncture spend a few minutes in answering these questions.
 
-
-What is the use-case all about?
-What name would I give to the business network?
-Who is the author and what is his/her email?
-What is the namespace to be used in the network?
+* 1. What is the use-case all about?
+* 1. What name would I give to the business network?
+* 1. Who is the author and what is his/her email?
+* 1. What is the namespace to be used in the network?
 
 Giving a proper business network name is all about the right semantics. I have suggested a very generic name. In a real application, proper naming and descriptions go a long way.
 
-
 The namespace comes next. A proper namespace maintains the focus in the midst of many types of networks. The namespace allows similar functionality to exist in different namespaces. Hyperledger-composer uses Yeoman to generate the preliminary card assembly and a sample model.
 
-
- $ yo hyperledger-composer
-
+`$ yo hyperledger-composer`
 
 From the menu that emerges in the prompt, select Business Network. More prompts appear to define the network, a sample model and a folder structure.
 
-Welcome to the Hyperledger Composer project generator
+`Welcome to the Hyperledger Composer project generator`
 
-? Please select the type of project: Business Network
+`? Please select the type of project: Business Network`
 
-You can run this generator using: 'yo hyperledger-composer:businessnetwork'
+`You can run this generator using: 'yo hyperledger-composer:businessnetwork'`
 
-Welcome to the business network generator
+`Welcome to the business network generator`
 
-? Business network name: financial-plan
+`? Business network name: financial-plan`
 
-? Description: Financial Planning
+`? Description: Financial Planning`
 
-? Author name:  Dev B
+`? Author name:  Dev B`
 
-? Author email: devb@linux.com
+`? Author email: devb@linux.com`
 
-? License: Apache-2.0
+`? License: Apache-2.0`
 
-? Namespace: com.devb.wm
+`? Namespace: com.devb.wm`
 
-   create index.js
+   `create index.js`
 
-   …
+   `…`
 
-   create README.md
-
-
-
+   `create README.md`
 
 This generates a skeleton business network with an asset, participant and transaction, as well as a mocha unit test code. You may use the ‘composer archive create’ utility to generate a business network archive from the contents of such a directory. A smart contract file is normally found in the ‘model/’ folder created by Yeoman. It goes by the extension ‘.cto’ and begins with the name-space declared by you when you ran Yeoman.
 
-
-namespace com.devb.wm
-
+`namespace com.devb.wm`
 
 The namespace, per se has much less to do with the network but it’s re-use in different networks ensures the uniqueness of all resources in that model and even if different resources have the same name, the namespace sets them apart uniquely.
 
+`concept Allocation {`
 
-concept Allocation {
+  `o Double moneyMarket`
 
-  o Double moneyMarket
+  `o Double bonds`
 
-  o Double bonds
+  `o Double stock`
 
-  o Double stock
+  `o Double insurance`
 
-  o Double insurance
+  `o Double realEstate`
 
-  o Double realEstate
-
-}
+`}`
 
 
 In the next few paragraphs, I shall describe the objects and components as they logically occur. In financial planning, “allocation” is a “concept” where the investment amount is distributed to money market, bonds, stocks, insurance and real estate through different mathematic models which we will discuss in the latter part of this chapter. Hyperledger composer comes with a pre-packaged, vocabulary of terms, where “concept” resembles a UML class. In the model, permitted is the use of “concepts” just the way UML classes support a participant, asset or transaction type. The concepts and other structures are held by braces supporting the “attributes” within. Attributes within the concept can use pre-defined types like String, Double, Integer and types defined or used within the model.
@@ -316,11 +297,11 @@ In the next few paragraphs, I shall describe the objects and components as they 
 Example:
 
 
-concept Percent {
+`concept Percent {`
 
-  o Double amount
+  `o Double amount`
 
-}
+`}`
 
 
 Attributes and references start with a prefix. When prefixed by ‘o’, it specifies an object and ‘-->’ identifies an object by reference. A data-type such as “String” is a UTF8 encoded String, Double is a double precision 64-bit numeric value, Integer is a 32-bit signed whole number, Long is a 64-bit signed whole number, DateTime is an ISO-8601 compatible time instance, with optional time zone and UTZ offset; and Boolean is either true or false.
@@ -332,109 +313,109 @@ The model file is the template for the smart contract. Resources in the CTO file
 In the financial planning model, ‘rainy day’ or hidden goals are not explicit goals, they are more contingency - like an unfortunate, unforeseen auto accident. Intermediate are those with finite time objectives like college-education and wedding. Lifetime goals suggest the idea of retirement.
 
 
-concept Goals {
+`concept Goals {`
 
-  o String clientId
+  `o String clientId`
 
-  o Allocation rainyDay
+  `o Allocation rainyDay`
 
-  o Allocation intermediate
+  `o Allocation intermediate`
 
-  o Allocation lifetime
+  `o Allocation lifetime`
 
-  o Percent basicLivingExpenses
+  `o Percent basicLivingExpenses`
 
-  o Percent fixedTerminalExpenses
+  `o Percent fixedTerminalExpenses`
 
-  o Percent inflatableExpenses
+  `o Percent inflatableExpenses`
 
-}
+`}`
 
 
  Constraints are the client’s aversion to risk. Keeping a safe percent of investments in cash is probably the client’s safety net.
 
 
-concept Constraints {
+`concept Constraints {`
 
-  o String clientId
+  `o String clientId`
 
-  o Percent liquidity
+  `o Percent liquidity`
 
-  o Percent marketability
+  `o Percent marketability`
 
-  o String threshold
+  `o String threshold`
 
-}
+`}`
 
 
 Investment is about building an ecosystem where money is generated as part of the process. Expectations come from such investments and cash flows generated from them help meet the client’s livelihood.
 
 
-concept Expectations {
+`concept Expectations {`
 
-  o String clientId
+  `o String clientId`
 
-  o Double cashFlowBonds
+  `o Double cashFlowBonds`
 
-  o Double cashFlowStock
+  `o Double cashFlowStock`
 
-  o Double cashReserve
+  `o Double cashReserve`
 
-}
+`}`
 
 
 Both market and cash flow projections must consider any anticipated inflation and in doing so, forecast the projected portfolio value.
 
 
-concept Projections {
+`concept Projections {`
 
-  o String clientId
+  `o String clientId`
 
-  o Double anticipatedCashFlow
+  `o Double anticipatedCashFlow`
 
-  o Double anticipatedInflation
+  `o Double anticipatedInflation`
 
-  o Double anticipatedPortfolioValue
+  `o Double anticipatedPortfolioValue`
 
-  o Percent chanceSuccess
+  `o Percent chanceSuccess`
 
-}
-
-
-To capture the different parties and clients, enumerated are the different client types. Included in that list is the ‘Trust’ or ‘Trustee’.
+`}`
 
 
-enum ClientType {
+`To capture the different parties and clients, enumerated are the different client types. Included in that list is the ‘Trust’ or ‘Trustee’.`
 
-  o INDIVIDUAL
 
-  o PARTY
+`enum ClientType {`
 
-  o TRUST
+  `o INDIVIDUAL`
 
-  o POWEROFATTORNEY
+  `o PARTY`
 
-}
+  `o TRUST`
+
+  `o POWEROFATTORNEY`
+
+`}`
 
 
 Expression of a client or customer comes from an id. As explained earlier, the public cryptographic key or a PEM file could well be the only identifier needed for the client.
 
 
-participant Client identified by clientId {
+`participant Client identified by clientId {`
 
-  o String clientId
+  `o String clientId`
 
-  o ClientType clientType
+  `o ClientType clientType`
 
-  o String firstname
+  `o String firstname`
 
-  o String midInitials optional
+  `o String midInitials optional`
 
-  o String lastname
+  `o String lastname`
 
-  o String publicKey
+  `o String publicKey`
 
-}
+`}`
 
 
 enum AssetType {

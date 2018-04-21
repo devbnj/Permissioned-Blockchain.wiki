@@ -118,17 +118,17 @@ Challenging the investment is yet another area where machines fall short of bein
 
 On the subject of stories, a user’s story of the requirements is the basis from which the architecture and engineering can proceed. User stories are a recognized way of capturing requirements. We can treat user stories as important development artifacts - as requirements expressed from the perspective of end-user goals. Often people refer to user stories as epics, themes or features but they all follow a comparable format. Think of a user story as a well-expressed set of requirements.
 
-User Story:
+**User Story:**
 
-As a Portfolio Holder,
+**As a Portfolio Holder,**
 
-I would like to set my goals, expectations and constraints, express my investments, justify the asset allocation, plan for retirement and financial independence. The system must justify the financial risks involved. Knowing my tax situation now and later would be of tremendous help. Incidentally, I would like to review the portfolio at my convenience and with no time constraints. I’d like my identity and the portfolio to remain secure and yet be able to work with the portfolio without the fear of threat or other hassles.
+> I would like to set my goals, expectations and constraints, express my investments, justify the asset allocation, plan for retirement and financial independence. The system must justify the financial risks involved. Knowing my tax situation now and later would be of tremendous help. Incidentally, I would like to review the portfolio at my convenience and with no time constraints. I’d like my identity and the portfolio to remain secure and yet be able to work with the portfolio without the fear of threat or other hassles.
 
-Expected outcome:
+**Expected outcome:**
 
 A portfolio, I can monitor, any place, any time.
 
-Failed outcome:
+**Failed outcome:**
 
 A portfolio that failed to meet the goals and expectations.
 
@@ -137,95 +137,67 @@ Knowing what is expected from the requirements, it is time to examine the prospe
 ### Installing Hyperledger Fabric and Composer
 In order to run Hyperledger Fabric, the Docker community edition offers a rewarding preference. Once you understand how Hyperledger composer works, you will understand the amount of heavy lifting it does to build a blockchain application. You can install Hyperledger composer by using NPM, the Node-JS packaging manager. Please run a sanity check on the Node-JS version and if it is installed. It should be 8.x or higher. Between Linux Ubuntu 16.0.4 or macOS High Sierra, the installations have many commonalities.
 
-Certifying MacOS
-
+### Certifying MacOS
 
 Activating “xcode” on your Mac is also a priority, if you are planning on using a Mac for development. As you will be running many commands from the command line, start a new terminal window on your local machine. On macOS, from within “Finder”, select Applications, Utilities and Terminal. Once the terminal window comes up, run the command to install ‘xcode’ for MacOS.  
 
-
-$ xcode -select --install
-
-
-
+`$ xcode -select --install`
 
 Subsequent installation steps are common to macOS and Linux (Ubuntu 16.0.4). If Node-JS is missing in your development environment, basically download the node.js installer[8] from the node website and complete the installation process. Once complete, you can create a folder for Hyperledger Composer and install the CLI tools.
 
-
 Just a word of caution, if you have been using Fabric 1.1 or earlier versions, please uninstall the Composer CLI from before and destroy and purge any prior Hyperledger Fabric Docker images.
 
+`$ npm install -g composer-cli`
 
-$ npm install -g composer-cli
+`$ npm install -g composer-rest-server`
 
-$ npm install -g composer-rest-server
+`$ npm install -g generator-hyperledger-composer`
 
-$ npm install -g generator-hyperledger-composer
+`$ npm install -g yo`
 
-$ npm install -g yo
-
-$ npm install -g composer-playground
-
+`$ npm install -g composer-playground`
 
 From the above list, it is apparent, there are several tools involved. Hyperledger Composer generator along with Yeoman gives you the head wind to kick-start the software application by creating the right folders and sample code. The scripts above complete the Composer toolset, installing Hyperledger Fabric comes next. It requires downloading the fabric tools and setting up the Docker environment to house the installation. In a directory of choice, assuming the directory is ~/fabric-tools, download the archive file containing the tools to install and run Hyperledger Fabric[9].
 
+`$ mkdir ~/fabric-tools`
 
-$ mkdir ~/fabric-tools
-
-$ cd ~/fabric-tools
-
+`$ cd ~/fabric-tools`
 
 The next action fetches fabric files from GitHub to the ‘fabric-tools’ folder. Even though Windows 10 offers ‘curl’ as a beta function at the time of writing, the command will not work with Windows. You are better off using the browser to download the files[10].
 
+`$ curl -O https://raw.githubusercontent.com/hyperledger/composer-tools/master/packages/fabric-dev-servers/fabric-dev-servers.tar.gz`
 
-$ curl -O https://raw.githubusercontent.com/hyperledger/composer-tools/master/packages/fabric-dev-servers/fabric-dev-servers.tar.gz
+`$ tar -xvf fabric-dev-servers.tar.gz`
 
-$ tar -xvf fabric-dev-servers.tar.gz
+`$ cd ~/fabric-tools`
 
-$ cd ~/fabric-tools
+`$ export FABRIC_VERSION=hlfv11`
 
-$ export FABRIC_VERSION=hlfv11
-
-$ ./downloadFabric.sh
-
+`$ ./downloadFabric.sh`
 
 Now that you have a local copy of Fabric on your computer, you can continue to install with the command docker-compose to download and populate the Docker containers. Incidentally, Docker also has a module named compose, not to confuse with Hyperledger’s composer. The next set of scripts starts the containers for Fabric.
 
+`$ cd ~/fabric-tools`
+`$ export FABRIC_VERSION=hlfv11`
 
-$ cd ~/fabric-tools
+Uninstall the older Hyperledger composer version
 
-$ export FABRIC_VERSION=hlfv11
-
-// uninstall the older Hyperledger composer version
-
-$ npm uninstall composer@0.18.2
-
-$ npm install -g composer-cli@0.19
-
-$ ./startFabric.sh
-
+`$ npm uninstall composer@0.18.2`
+`$ npm install -g composer-cli@0.19`
+`$ ./startFabric.sh`
 
 The response you get on your console will probably resemble the output below.
 
-
-…
-
-ARCH=$ARCH docker-compose -f
-
-"${DIR}"/composer/docker-compose.yml up -d
-
-Creating network "composer_default" with the default driver
-
-Creating orderer.example.com ... done
-
-Creating couchdb             ... done
-
-Creating ca.org1.example.com    ... done
-
-Creating peer0.org1.example.com ... done
-
-
-# wait for Hyperledger Fabric to start
-
-…
+`…`
+`ARCH=$ARCH docker-compose -f`
+`"${DIR}"/composer/docker-compose.yml up -d`
+`Creating network "composer_default" with the default driver`
+`Creating orderer.example.com ... done`
+`Creating couchdb             ... done`
+`Creating ca.org1.example.com    ... done`
+`Creating peer0.org1.example.com ... done`
+`# wait for Hyperledger Fabric to start`
+`…`
 
 
 Though the Hyperledger fabric documentation recommends starting with a Peer Admin account, I would defer that to a few more steps. If the Peer Admin card creation goes with no issues, then by all means run the command below. In Hyperledger Fabric, peers enforce the concepts of administrators, members or users. Peer command has five other sub-commands, each of which allows administrators to carry out a specific set of tasks related to a peer. For example, you can use the peer channel sub-command to join a peer to a channel, or the “Peer Chaincode” command to deploy a smart contract Chaincode to a peer. Administrators have permission to install Hyperledger Fabric Chaincode[11] for a new business network onto peers. Members do not have permission to install Chaincode.
